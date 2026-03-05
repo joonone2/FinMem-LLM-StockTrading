@@ -92,21 +92,25 @@ def sim_func(
         start_date=datetime.strptime(start_time, "%Y-%m-%d").date(),
         end_date=datetime.strptime(end_time, "%Y-%m-%d").date(),
     )
-    if run_mode_var == RunMode.Train:
-        the_agent = LLMAgent.from_config(config)
-    else:
-        the_agent = LLMAgent.load_checkpoint(path=os.path.join(trained_agent_path, "agent_1"))  # type: ignore
+    if run_mode_var == RunMode.Train: # train일때
+        the_agent = LLMAgent.from_config(config) # 새로운 에이전트 생성 
+    else: # 테스트 
+        the_agent = LLMAgent.load_checkpoint(path=os.path.join(trained_agent_path, "agent_1"))  # type: ignore  
+        # checkpoint에서 에이전트 불러오기
     # start simulation
     pbar = tqdm(total=environment.simulation_length)
     while True:
         logger.info(f"Step {the_agent.counter}")
         the_agent.counter += 1
-        market_info = environment.step()
+        market_info = environment.step() # 환경에서 market정보 가져오기
         logger.info(f"Date {market_info[0]}")
         logger.info(f"Record {market_info[-2]}")
-        if market_info[-1]:  # if done break
+        if market_info[-1]:  # if done break (끝났는지 check)
             break
+        #
+        # 에이전트 행동
         the_agent.step(market_info=market_info, run_mode=run_mode_var)  # type: ignore
+        
         pbar.update(1)
         # save checkpoint every time, openai api is not stable
         the_agent.save_checkpoint(path=checkpoint_path, force=True)

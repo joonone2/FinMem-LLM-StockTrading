@@ -570,12 +570,14 @@ class LLMAgent(Agent):
         # mode assertion
         if run_mode not in [RunMode.Train, RunMode.Test]:
             raise ValueError("run_mode should be either Train or Test")
+        
+        # 일단 market info 받아온다.
         # market info
         cur_date = market_info[0]
         cur_price = market_info[1]
-        cur_filing_k = market_info[2]
-        cur_filing_q = market_info[3]
-        cur_news = market_info[4]
+        cur_filing_k = market_info[2] # 연례 보고서 
+        cur_filing_q = market_info[3] # 분기 보고서
+        cur_news = market_info[4] # 일일 뉴스
         cur_record = market_info[5] if run_mode == RunMode.Train else None
         # 1. handling filings
         self._handling_filings(
@@ -583,11 +585,16 @@ class LLMAgent(Agent):
         )
         # 2. handling news
         self._handling_news(cur_date=cur_date, news=cur_news)
+
+        # 보고서, 뉴스들 처리 완료되면 -> 포트폴리오 업데이트
+
         # 3. update the price to portfolio
         self.portfolio.update_market_info(
             new_market_price_info=cur_price,
             cur_date=cur_date,
         )
+        # 성찰 
+        # (에이전트에게 행동과 그에대한 Reasoning 시킴)
         self._reflect(
             cur_date=cur_date,
             run_mode=run_mode,

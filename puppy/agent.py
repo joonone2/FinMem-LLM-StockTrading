@@ -598,7 +598,7 @@ class LLMAgent(Agent):
         self._reflect(
             cur_date=cur_date,
             run_mode=run_mode,
-            cur_record=cur_record,
+            cur_record=cur_record, # 미래 데이터 -> Train 시에만 사용 
         )
         # 5. construct actions
         if run_mode == RunMode.Train:
@@ -607,13 +607,19 @@ class LLMAgent(Agent):
             )
         elif run_mode == RunMode.Test:
             cur_action = self.__process_test_action(
-                test_reflection_result=self.reflection_result_series_dict[cur_date]
+                test_reflection_result=self.reflection_result_series_dict[cur_date] # Reflect 함수에서의 예측결과 
             )
+
         # 6. portfolio step
+        # 방금 action 결정에 따라 포트폴리오 업데이트 
         self._portfolio_step(cur_action=cur_action)  # type: ignore
+
         # 7. update the access counter if need to
+        # 메모리 승격 담당 함수
         self._update_access_counter()
+
         # 8. brain step
+        # 시간 감쇠 함수
         self.brain.step()
 
     def save_checkpoint(self, path: str, force: bool = False) -> None:

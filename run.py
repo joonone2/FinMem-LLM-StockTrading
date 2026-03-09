@@ -108,9 +108,9 @@ def sim_func(
         if market_info[-1]:  # if done break (끝났는지 check)
             break
         #
-        # 에이전트 행동
+        # 에이전트 행동 t일에서의 의사결정 진행함
         the_agent.step(market_info=market_info, run_mode=run_mode_var)  # type: ignore
-        
+
         pbar.update(1)
         # save checkpoint every time, openai api is not stable
         the_agent.save_checkpoint(path=checkpoint_path, force=True)
